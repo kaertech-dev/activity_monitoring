@@ -373,6 +373,17 @@ document.addEventListener('visibilitychange', function () {
 document.addEventListener('DOMContentLoaded', function () {
     console.log('DOM loaded - initializing dropdown states');
     initializeDropdownStates();
+
+    // This page is proxied under /activity/ on the dashboard, but this
+    // app's own routes aren't prefix-aware - point the download link at
+    // this service's own port directly (same approach as buildApiUrl/
+    // getAppOrigin) and carry over whatever date/filter params are on
+    // the current page, instead of a bare root-relative href that 404s
+    // through the proxy and always ignored the active filter anyway.
+    const downloadLink = document.getElementById('downloadCsvLink');
+    if (downloadLink) {
+        downloadLink.href = `${getAppOrigin()}/api/download_csv${window.location.search}`;
+    }
 });
 
 // Reusable function to trigger CSV download
